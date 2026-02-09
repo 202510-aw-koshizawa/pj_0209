@@ -16,36 +16,89 @@
     <div class="container mt-4">
         <h1>ToDo一覧</h1>
 
+        <div th:if="${message}"
+             th:classappend="'alert alert-' + ${messageType ?: 'info'}"
+             class="alert alert-dismissible fade show"
+             role="alert">
+            <span th:text="${message}">メッセージ</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
         <a th:href="@{/todos/new}" class="btn btn-success mb-3">
             新規作成
         </a>
 
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>タイトル</th>
-                    <th>ステータス</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="todo : ${todos}">
-                    <td th:text="${todo.id}">1</td>
-                    <td th:text="${todo.title}">サンプルタスク</td>
-                    <td th:text="${todo.completed ? '完了' : '未完了'}">未完了</td>
-                    <td>
-                        <a th:href="@{/todos/{id}(id=${todo.id})}"
-                           class="btn btn-info btn-sm">詳細</a>
-                        <a th:href="@{/todos/{id}/edit(id=${todo.id})}"
-                           class="btn btn-warning btn-sm">編集</a>
-                        <a th:href="@{/todos/{id}/delete(id=${todo.id})}"
-                           class="btn btn-danger btn-sm">削除</a>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div th:if="${!#lists.isEmpty(todos)}">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>タイトル</th>
+                        <th>優先度</th>
+                        <th>作成日時</th>
+                        <th>状態</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="todo : ${todos}">
+                        <td th:classappend="${todo.completed} ? 'text-decoration-line-through text-muted'">
+                            <span th:text="${todo.title}">サンプルタスク</span>
+                        </td>
+                        <td>
+                            <span th:each="i : ${#numbers.sequence(1, todo.priority)}">★</span>
+                        </td>
+                        <td th:text="${#temporals.format(todo.createdAt, 'yyyy/MM/dd HH:mm')}">
+                            2024/01/01 10:00
+                        </td>
+                        <td>
+                            <span th:if="${todo.completed}" class="badge bg-success">完了</span>
+                            <span th:unless="${todo.completed}" class="badge bg-secondary">未完了</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/todos/{id}(id=${todo.id})}"
+                               class="btn btn-info btn-sm">詳細</a>
+                            <a th:href="@{/todos/{id}/edit(id=${todo.id})}"
+                               class="btn btn-warning btn-sm">編集</a>
+                            <form th:action="@{/todos/{id}/toggle(id=${todo.id})}"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        th:class="${todo.completed} ? 'btn btn-sm btn-outline-secondary' : 'btn btn-sm btn-success'">
+                                    <span th:if="${todo.completed}">未完了に戻す</span>
+                                    <span th:unless="${todo.completed}">完了にする</span>
+                                </button>
+                            </form>
+                            <form th:action="@{/todos/{id}/delete(id=${todo.id})}"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('本当に削除しますか？')">
+                                <button type="submit" class="btn btn-danger btn-sm">削除</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:unless="${!#lists.isEmpty(todos)}" class="text-center py-5">
+            <div class="mb-4">
+                <span class="fs-1 text-secondary">📭</span>
+            </div>
+            <h4 class="text-muted">ToDoがまだ登録されていません</h4>
+            <p class="text-muted mb-4">最初のToDoを作成しましょう</p>
+            <a th:href="@{/todos/new}" class="btn btn-primary">新規作成</a>
+        </div>
     </div>
+
+    <script th:if="${message}">
+        setTimeout(function() {
+            const alertEl = document.querySelector('.alert');
+            if (alertEl) {
+                alertEl.classList.remove('show');
+                setTimeout(function() { alertEl.remove(); }, 150);
+            }
+        }, 3000);
+    </script>
 
     <footer class="bg-light text-center py-3 mt-5">
         <p>&copy; 2024 ToDoアプリ</p>

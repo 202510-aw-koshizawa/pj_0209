@@ -27,7 +27,12 @@
 
         <div class="mt-3">
             <a th:href="@{/todos/new}" class="btn btn-secondary">戻る</a>
-            <a th:href="@{/todos}" class="btn btn-primary">一覧へ</a>
+            <form th:action="@{/todos/create}" method="post" class="d-inline">
+                <input type="hidden" name="title" th:value="${title}">
+                <input type="hidden" name="description" th:value="${description}">
+                <input type="hidden" name="priority" th:value="${priority}">
+                <button type="submit" class="btn btn-primary">登録する</button>
+            </form>
         </div>
     </div>
 </body>

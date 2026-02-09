@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.todo.mapper.TodoMapper">
+
+    <insert id="insert" parameterType="com.example.todo.model.Todo"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO todos (title, description, priority, completed, created_at, updated_at)
+        VALUES (#{title}, #{description}, #{priority}, #{completed}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findAllOrderByCreatedAtDesc" resultType="com.example.todo.model.Todo">
+        SELECT id, title, description, priority, completed, created_at, updated_at
+        FROM todos
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findById" parameterType="long" resultType="com.example.todo.model.Todo">
+        SELECT id, title, description, priority, completed, created_at, updated_at
+        FROM todos
+        WHERE id = #{id}
+    </select>
+
+    <select id="existsById" parameterType="long" resultType="int">
+        SELECT COUNT(*) FROM todos WHERE id = #{id}
+    </select>
+
+    <update id="update" parameterType="com.example.todo.model.Todo">
+        UPDATE todos
+        SET title = #{title},
+            description = #{description},
+            priority = #{priority},
+            completed = #{completed},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM todos WHERE id = #{id}
+    </delete>
+
+    <update id="toggleCompleted" parameterType="map">
+        UPDATE todos
+        SET completed = CASE WHEN completed THEN FALSE ELSE TRUE END,
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
